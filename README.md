@@ -9,13 +9,9 @@
               h-*.svg (section headers), btn-*.svg (social pills), card-*.svg (mail cards)
 
   PLACEHOLDERS — search this file for "EDIT" before publishing. Items to replace:
-    1. YouTube handle ............ YOUR_YOUTUBE_HANDLE
-    2. Instagram handle .......... YOUR_INSTAGRAM_HANDLE
-    3. Gmail address ............. YOUR_GMAIL_ADDRESS@gmail.com
-    4. Proton Mail address ....... YOUR_PROTON_ADDRESS@proton.me  (or @protonmail.com / @pm.me)
-    5. About Me details .......... the [EDIT: ...] rows
-    6. Tech stack icons .......... the skillicons "i=" list (only Git + GitHub are pre-filled)
-    7. Featured projects ......... REPLACE_WITH_REPO_NAME_1 / _2
+    1. About Me details .......... the [EDIT: ...] rows
+    2. Tech stack icons .......... the skillicons "i=" list (only Git + GitHub are pre-filled)
+    3. Featured projects ......... REPLACE_WITH_REPO_NAME_1 / _2
 
   Nothing here is invented: stats, streak and language cards are generated live
   from your public GitHub activity.
@@ -25,7 +21,7 @@
 <div align="center">
 
 <!-- HERO: animated developer workspace (self-hosted SVG, no external dependency) -->
-<img src="./assets/hero.svg" width="100%" alt="Animated dark developer workspace: a developer wearing headphones codes at a desk while GitHub, YouTube, Instagram, Gmail and Proton Mail icons float around the monitor." />
+<img src="./assets/hero.svg" width="100%" alt="Animated dark developer workspace: a developer wearing headphones codes at a desk while GitHub, Gmail and Proton Mail icons float around the monitor." />
 
 <!-- TYPING EFFECT: edit the LINES list in assets/typing.svg's source, or replace the file -->
 <img src="./assets/typing.svg" width="720" alt="Typing animation: Hi, I'm exeHorizon423. Developer. Builder. Everyday mail and encrypted mail, side by side. Clean code. Calm workspace." />
@@ -50,18 +46,7 @@ Welcome to my corner of GitHub. I'm **exeHorizon423**. I build from a calm, focu
 
 </div>
 
-<!-- ============================== 02 · CONNECT ============================== -->
-<h2 align="center"><img src="./assets/h-connect.svg" width="720" alt="Connect" /></h2>
-
-<p align="center">
-  <a href="https://github.com/exeHorizon423"><img src="./assets/btn-github.svg" height="44" alt="GitHub" /></a>
-  <!-- EDIT: replace YOUR_YOUTUBE_HANDLE (keep the @), e.g. https://www.youtube.com/@yourname -->
-  <a href="https://www.youtube.com/@YOUR_YOUTUBE_HANDLE"><img src="./assets/btn-youtube.svg" height="44" alt="YouTube" /></a>
-  <!-- EDIT: replace YOUR_INSTAGRAM_HANDLE -->
-  <a href="https://www.instagram.com/YOUR_INSTAGRAM_HANDLE/"><img src="./assets/btn-instagram.svg" height="44" alt="Instagram" /></a>
-</p>
-
-<!-- ============================== 03 · EMAIL ============================== -->
+<!-- ============================== 02 · EMAIL ============================== -->
 <h2 align="center"><img src="./assets/h-mail.svg" width="720" alt="Email" /></h2>
 
 <div align="center">
@@ -73,25 +58,26 @@ I use **both** Google Gmail and Proton Mail: Gmail for everyday connectivity, Pr
 <table align="center">
   <tr>
     <td align="center" valign="top" width="50%">
-      <a href="mailto:YOUR_GMAIL_ADDRESS@gmail.com"><img src="./assets/card-gmail.svg" width="400" alt="Gmail" /></a>
+      <a href="mailto:fgg464206@gmail.com"><img src="./assets/card-gmail.svg" width="400" alt="Gmail" /></a>
       <br />
-      <!-- EDIT: Gmail address (appears twice on this line) -->
-      <a href="mailto:YOUR_GMAIL_ADDRESS@gmail.com"><code>YOUR_GMAIL_ADDRESS@gmail.com</code></a>
+      <a href="mailto:fgg464206@gmail.com"><code>fgg464206@gmail.com</code></a><br />
+      <a href="mailto:punohagod@gmail.com"><code>punohagod@gmail.com</code></a>
       <br /><br />
       <sub><b>Gmail</b> is Google's mainstream email service: widely supported and tightly integrated with Google's apps, which makes it a convenient everyday channel. Mail is protected in transit with TLS, but Gmail is <b>not end-to-end encrypted</b> by default.</sub>
     </td>
     <td align="center" valign="top" width="50%">
-      <a href="mailto:YOUR_PROTON_ADDRESS@proton.me"><img src="./assets/card-proton.svg" width="400" alt="Proton Mail" /></a>
+      <a href="mailto:hjhbbvvbb@proton.me"><img src="./assets/card-proton.svg" width="400" alt="Proton Mail" /></a>
       <br />
-      <!-- EDIT: Proton Mail address (appears twice on this line) -->
-      <a href="mailto:YOUR_PROTON_ADDRESS@proton.me"><code>YOUR_PROTON_ADDRESS@proton.me</code></a>
+      <a href="mailto:hjhbbvvbb@proton.me"><code>hjhbbvvbb@proton.me</code></a><br />
+      <a href="mailto:hcffth@proton.me"><code>hcffth@proton.me</code></a><br />
+      <a href="mailto:dthfjc@proton.me"><code>dthfjc@proton.me</code></a>
       <br /><br />
       <sub><b>Proton Mail</b> is an encrypted, privacy-focused email service based in Switzerland. Messages between Proton Mail users are end-to-end encrypted, and stored mail is protected with zero-access encryption. For anything sensitive, it is the better channel.</sub>
     </td>
   </tr>
 </table>
 
-<!-- ============================== 04 · TECH STACK ============================== -->
+<!-- ============================== 03 · TECH STACK ============================== -->
 <h2 align="center"><img src="./assets/h-stack.svg" width="720" alt="Tech Stack" /></h2>
 
 <!--
@@ -103,7 +89,7 @@ I use **both** Google Gmail and Proton Mail: Gmail for everyday connectivity, Pr
   <a href="https://skillicons.dev"><img src="https://skillicons.dev/icons?i=git,github&theme=dark&perline=12" alt="Tech stack: Git, GitHub (add your own - see comment in README source)" /></a>
 </p>
 
-<!-- ============================== 05 · STATS ============================== -->
+<!-- ============================== 04 · STATS ============================== -->
 <h2 align="center"><img src="./assets/h-stats.svg" width="720" alt="GitHub Stats" /></h2>
 
 <!--
@@ -121,7 +107,7 @@ I use **both** Google Gmail and Proton Mail: Gmail for everyday connectivity, Pr
   <img alt="exeHorizon423 contribution streak" src="https://streak-stats.demolab.com/?user=exeHorizon423&hide_border=false&border_radius=14&background=0A0F18&border=1D2C42&stroke=1D2C42&ring=22D3EE&fire=38BDF8&currStreakNum=E6EDF3&currStreakLabel=22D3EE&sideNums=E6EDF3&sideLabels=8B9BB0&dates=8B9BB0" />
 </p>
 
-<!-- ============================== 06 · PROJECTS ============================== -->
+<!-- ============================== 05 · PROJECTS ============================== -->
 <h2 align="center"><img src="./assets/h-projects.svg" width="720" alt="Featured Projects" /></h2>
 
 <!--
