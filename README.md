@@ -6,7 +6,7 @@
   LAYOUT
     README.md
     assets/   hero.svg, typing.svg, divider.svg, footer.svg,
-              h-*.svg (section headers), btn-*.svg (social pills), card-*.svg (mail cards)
+              h-*.svg (section headers), card-*.svg (mail cards)
 
   PLACEHOLDERS — search this file for "EDIT" before publishing. Items to replace:
     1. About Me details .......... the [EDIT: ...] rows
