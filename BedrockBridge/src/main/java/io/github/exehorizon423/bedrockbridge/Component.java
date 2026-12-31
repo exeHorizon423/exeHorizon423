@@ -7,58 +7,46 @@ import com.google.gson.JsonObject;
 import java.io.IOException;
 import java.util.List;
 
-/** The third-party plugins BedrockBridge manages. */
+/**
+ * The plugins BedrockBridge sets up.
+ * Geyser and Floodgate (by the GeyserMC project, MIT license) are bundled inside this jar at build time.
+ * ViaVersion is downloaded when the server starts.
+ */
 enum Component {
-    GEYSER("geyser", "Geyser", "Geyser-Spigot", "Geyser-Spigot.jar",
-            List.of("geyser-spigot", "geyser-paper")) {
-        @Override
-        Release fetchLatest() throws IOException, InterruptedException {
-            return geyserMc("geyser");
-        }
-    },
-    FLOODGATE("floodgate", "Floodgate", "floodgate", "floodgate-spigot.jar",
-            List.of("floodgate")) {
-        @Override
-        Release fetchLatest() throws IOException, InterruptedException {
-            return geyserMc("floodgate");
-        }
-    },
-    VIAVERSION("viaversion", "ViaVersion", "ViaVersion", "ViaVersion.jar",
-            List.of("viaversion")) {
-        @Override
-        Release fetchLatest() throws IOException, InterruptedException {
-            return modrinth("viaversion");
-        }
-    };
+    GEYSER("geyser", "Geyser", "Geyser-Spigot", "Geyser-Spigot.jar", true,
+            List.of("geyser-spigot", "geyser-paper")),
+    FLOODGATE("floodgate", "Floodgate", "floodgate", "floodgate-spigot.jar", true,
+            List.of("floodgate")),
+    VIAVERSION("viaversion", "ViaVersion", "ViaVersion", "ViaVersion.jar", false,
+            List.of("viaversion"));
 
     final String configKey;
     final String displayName;
     /** Name the plugin registers with the server (plugin.yml "name"). */
     final String pluginName;
-    /** File name we use when we install it ourselves. */
+    /** File name used in the plugins folder. */
     final String managedJar;
+    /** True if the jar ships inside BedrockBridge (resource "bundled/&lt;managedJar&gt;"). */
+    final boolean bundled;
     /** Lower-case file name prefixes that mean "someone already installed this". */
     final List<String> jarPrefixes;
 
-    Component(String configKey, String displayName, String pluginName, String managedJar, List<String> jarPrefixes) {
+    Component(String configKey, String displayName, String pluginName, String managedJar,
+              boolean bundled, List<String> jarPrefixes) {
         this.configKey = configKey;
         this.displayName = displayName;
         this.pluginName = pluginName;
         this.managedJar = managedJar;
+        this.bundled = bundled;
         this.jarPrefixes = jarPrefixes;
     }
 
-    abstract Release fetchLatest() throws IOException, InterruptedException;
-
-    /** GeyserMC download API (Geyser and Floodgate). */
-    private static Release geyserMc(String project) throws IOException, InterruptedException {
-        String base = "https://download.geysermc.org/v2/projects/" + project + "/versions/latest/builds/latest";
-        JsonObject info = Http.getJson(base).getAsJsonObject();
-        JsonObject spigot = info.getAsJsonObject("downloads").getAsJsonObject("spigot");
-        String sha256 = spigot.get("sha256").getAsString();
-        String build = info.has("build") ? "build " + info.get("build").getAsString() : "latest";
-        String version = info.has("version") ? info.get("version").getAsString() + " " : "";
-        return new Release(version + build, base + "/downloads/spigot", "SHA-256", sha256);
+    /** Latest release from the network. Only for components that are not bundled. */
+    Release fetchLatest() throws IOException, InterruptedException {
+        if (this != VIAVERSION) {
+            throw new IllegalStateException(displayName + " is bundled and is never downloaded");
+        }
+        return modrinth("viaversion");
     }
 
     /** Modrinth API: newest release of a project. */

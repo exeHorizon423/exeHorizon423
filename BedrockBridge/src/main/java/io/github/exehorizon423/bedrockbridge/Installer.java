@@ -4,6 +4,7 @@ import org.bukkit.Bukkit;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -11,6 +12,7 @@ import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Properties;
 
 /** Downloads, verifies and updates the managed plugins. Blocking: run it off the main thread. */
 final class Installer {
@@ -39,6 +41,9 @@ final class Installer {
         }
         File pluginsDir = plugin.getDataFolder().getParentFile();
         File managed = new File(pluginsDir, component.managedJar);
+        if (component.bundled) {
+            return handleBundled(component, pluginsDir, managed);
+        }
         try {
             if (!managed.isFile()) {
                 if (isInstalledByUser(component, pluginsDir)) {
@@ -75,6 +80,71 @@ final class Installer {
         } catch (Exception e) {
             return new Result(component, Status.FAILED, e.getClass().getSimpleName() + ": " + e.getMessage());
         }
+    }
+
+    /**
+     * Geyser and Floodgate ship inside this jar. Nothing is downloaded: the copy is unpacked into the
+     * plugins folder, and if a newer copy ships with a newer BedrockBridge it is staged for the next restart.
+     */
+    private Result handleBundled(Component component, File pluginsDir, File managed) {
+        Path tmpDir = plugin.getDataFolder().toPath().resolve("tmp");
+        Path tmp = tmpDir.resolve(component.managedJar + ".bundled");
+        try (InputStream in = plugin.getResource("bundled/" + component.managedJar)) {
+            if (in == null) {
+                return new Result(component, Status.FAILED,
+                        "this BedrockBridge file does not contain " + component.displayName
+                                + " (download the official release from GitHub)");
+            }
+            Files.createDirectories(tmpDir);
+            Files.copy(in, tmp, StandardCopyOption.REPLACE_EXISTING);
+            String version = bundledVersion(component);
+            String bundledHash = Http.hash(tmp, "SHA-256");
+
+            if (!managed.isFile()) {
+                if (isInstalledByUser(component, pluginsDir)) {
+                    return new Result(component, Status.EXTERNAL, "already installed by you, left untouched");
+                }
+                move(tmp, managed.toPath());
+                plugin.rememberVersion(component, version);
+                return new Result(component, Status.INSTALLED, version + " (from BedrockBridge)");
+            }
+            if (Http.hash(managed.toPath(), "SHA-256").equalsIgnoreCase(bundledHash)) {
+                plugin.rememberVersion(component, version);
+                return new Result(component, Status.UP_TO_DATE, version);
+            }
+            Path updateDir = Bukkit.getUpdateFolderFile().toPath();
+            Files.createDirectories(updateDir);
+            Path staged = updateDir.resolve(component.managedJar);
+            if (Files.isRegularFile(staged) && Http.hash(staged, "SHA-256").equalsIgnoreCase(bundledHash)) {
+                return new Result(component, Status.UPDATE_STAGED, version + " (already prepared)");
+            }
+            move(tmp, staged);
+            return new Result(component, Status.UPDATE_STAGED, version);
+        } catch (Exception e) {
+            return new Result(component, Status.FAILED, e.getClass().getSimpleName() + ": " + e.getMessage());
+        } finally {
+            try {
+                Files.deleteIfExists(tmp);
+            } catch (IOException ignored) {
+                // temp file cleanup is best effort
+            }
+        }
+    }
+
+    private String bundledVersion(Component component) {
+        try (InputStream in = plugin.getResource("bundled/bundled.properties")) {
+            if (in != null) {
+                Properties properties = new Properties();
+                properties.load(in);
+                String value = properties.getProperty(component.configKey);
+                if (value != null && !value.isBlank()) {
+                    return value.trim();
+                }
+            }
+        } catch (IOException ignored) {
+            // fall through
+        }
+        return "bundled copy";
     }
 
     /** True if a jar or loaded plugin for this component exists that we did not install. */

@@ -39,6 +39,8 @@ public final class BedrockBridgePlugin extends JavaPlugin implements TabExecutor
             command.setTabCompleter(this);
         }
 
+        getLogger().info("Bundles Geyser and Floodgate by the GeyserMC project (MIT license). See THIRD_PARTY_NOTICES.md in the jar.");
+
         boolean checkUpdates = getConfig().getBoolean("check-updates", true);
         if (getConfig().getBoolean("auto-install", true)) {
             Bukkit.getScheduler().runTaskAsynchronously(this,
@@ -96,8 +98,8 @@ public final class BedrockBridgePlugin extends JavaPlugin implements TabExecutor
 
     private static String describe(Installer.Result result) {
         return switch (result.status()) {
-            case INSTALLED -> "downloaded " + result.detail();
-            case UPDATE_STAGED -> "update " + result.detail() + " downloaded, applies after restart";
+            case INSTALLED -> "installed " + result.detail();
+            case UPDATE_STAGED -> "update " + result.detail() + " prepared, applies after restart";
             case UP_TO_DATE -> "up to date (" + result.detail() + ")";
             case EXTERNAL -> result.detail();
             case DISABLED -> result.detail();

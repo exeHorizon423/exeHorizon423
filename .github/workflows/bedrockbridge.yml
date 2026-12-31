@@ -6,6 +6,9 @@ on:
     paths:
       - 'BedrockBridge/**'
       - '.github/workflows/bedrockbridge.yml'
+  schedule:
+    # Daily: rebuild only when GeyserMC has published a newer Geyser or Floodgate build.
+    - cron: '23 3 * * *'
   workflow_dispatch:
 
 permissions:
@@ -20,30 +23,84 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Fetch Geyser and Floodgate (bundled into the jar)
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p bundled/licenses
+          : > bundled/bundled.properties
+          fetch() {
+            project="$1"; file="$2"; key="$3"
+            base="https://download.geysermc.org/v2/projects/${project}/versions/latest/builds/latest"
+            for attempt in 1 2 3; do
+              info="$(curl -fsSL "$base")"
+              build="$(jq -r .build <<<"$info")"
+              version="$(jq -r '.version // empty' <<<"$info")"
+              sha="$(jq -r .downloads.spigot.sha256 <<<"$info")"
+              curl -fsSL -o "bundled/${file}" "${base}/downloads/spigot"
+              if echo "${sha}  bundled/${file}" | sha256sum -c -; then
+                echo "${key}=${project^} ${version} build ${build}" >> bundled/bundled.properties
+                echo "${key}_build=${build}" >> "$GITHUB_OUTPUT"
+                return 0
+              fi
+              echo "checksum mismatch, retrying ($attempt)"; sleep 5
+            done
+            echo "could not fetch ${project}"; return 1
+          }
+          fetch geyser Geyser-Spigot.jar geyser
+          fetch floodgate floodgate-spigot.jar floodgate
+          curl -fsSL -o bundled/licenses/Geyser-LICENSE.txt https://raw.githubusercontent.com/GeyserMC/Geyser/HEAD/LICENSE
+          curl -fsSL -o bundled/licenses/Floodgate-LICENSE.txt https://raw.githubusercontent.com/GeyserMC/Floodgate/HEAD/LICENSE
+          test -s bundled/Geyser-Spigot.jar && test -s bundled/floodgate-spigot.jar
+          test -s bundled/licenses/Geyser-LICENSE.txt && test -s bundled/licenses/Floodgate-LICENSE.txt
+          cat bundled/bundled.properties
+          g="$(grep '^geyser_build=' "$GITHUB_OUTPUT" | cut -d= -f2)"
+          f="$(grep '^floodgate_build=' "$GITHUB_OUTPUT" | cut -d= -f2)"
+          tag="bedrockbridge-2.0.0-g${g}-f${f}"
+          echo "tag=${tag}" >> "$GITHUB_OUTPUT"
+          skip=false
+          if [ "${{ github.event_name }}" = "schedule" ] && gh release view "$tag" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            skip=true
+            echo "Release $tag already exists, nothing new from GeyserMC."
+          fi
+          echo "skip=${skip}" >> "$GITHUB_OUTPUT"
+
       - uses: actions/setup-java@v4
+        if: steps.plan.outputs.skip != 'true'
         with:
           distribution: temurin
           java-version: '25'
 
       - uses: gradle/actions/setup-gradle@v4
+        if: steps.plan.outputs.skip != 'true'
         with:
           gradle-version: '9.2.1'
 
       - name: Build plugin jar
+        if: steps.plan.outputs.skip != 'true'
         run: gradle build --no-daemon --stacktrace
 
-      - name: Show result
-        run: ls -l build/libs
+      - name: Check the jar contains everything
+        if: steps.plan.outputs.skip != 'true'
+        run: |
+          ls -l build/libs
+          unzip -l build/libs/BedrockBridge.jar | grep -E 'bundled/(Geyser-Spigot|floodgate-spigot)\.jar|bundled/licenses/|THIRD_PARTY_NOTICES|plugin\.yml'
 
       - uses: actions/upload-artifact@v4
+        if: steps.plan.outputs.skip != 'true'
         with:
           name: BedrockBridge
-          path: BedrockBridge/build/libs/BedrockBridge-*.jar
+          path: BedrockBridge/build/libs/BedrockBridge.jar
 
       - name: Publish release
+        if: steps.plan.outputs.skip != 'true'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: bedrockbridge-build-${{ github.run_number }}
-          name: BedrockBridge build ${{ github.run_number }}
-          files: BedrockBridge/build/libs/BedrockBridge-*.jar
-          generate_release_notes: true
+          tag_name: ${{ steps.plan.outputs.tag }}
+          name: BedrockBridge 2.0.0 (Geyser b${{ steps.plan.outputs.geyser_build }}, Floodgate b${{ steps.plan.outputs.floodgate_build }})
+          files: BedrockBridge/build/libs/BedrockBridge.jar
+          body: |
+            One jar: BedrockBridge + bundled Geyser and Floodgate by GeyserMC (MIT, unmodified).
+            Put `BedrockBridge.jar` in `plugins/`, start, restart once.

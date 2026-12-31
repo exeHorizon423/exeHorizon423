@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "io.github.exehorizon423"
-version = "1.0.0"
+version = "2.0.0"
 
 repositories {
     mavenCentral()
@@ -23,6 +23,11 @@ java {
 }
 
 tasks.processResources {
+    // Geyser, Floodgate and their licenses are placed in ./bundled by the CI workflow (see .github/workflows).
+    from("bundled") {
+        into("bundled")
+    }
+    from("THIRD_PARTY_NOTICES.md")
     inputs.property("version", project.version)
     filesMatching("plugin.yml") {
         expand("version" to project.version)
@@ -30,5 +35,5 @@ tasks.processResources {
 }
 
 tasks.jar {
-    archiveFileName.set("BedrockBridge-${project.version}.jar")
+    archiveFileName.set("BedrockBridge.jar")
 }
