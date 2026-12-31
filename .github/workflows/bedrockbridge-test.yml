@@ -30,7 +30,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tag="$(gh api "repos/${{ github.repository }}/releases?per_page=30" --jq '[.[] | select(.tag_name | startswith("bedrockbridge-"))][0].tag_name')"
+          tag="$(gh api "repos/${{ github.repository }}/releases?per_page=30" --jq '[.[] | select(.assets | any(.name == "BedrockBridge.jar"))][0].tag_name')"
           echo "Testing release $tag"
           gh release download "$tag" --repo "${{ github.repository }}" --pattern BedrockBridge.jar --dir .
           ls -l BedrockBridge.jar
