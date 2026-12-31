@@ -1,0 +1,16 @@
+name: BedrockBridge
+version: '${version}'
+main: io.github.exehorizon423.bedrockbridge.BedrockBridgePlugin
+api-version: '26.1'
+description: Auto-installs and configures Geyser, Floodgate and ViaVersion so Bedrock players can join this Java server.
+author: exeHorizon423
+commands:
+  bedrockbridge:
+    description: Manage the Bedrock crossplay setup.
+    usage: /<command> [status|update|tune|reload]
+    aliases: [bb]
+    permission: bedrockbridge.admin
+permissions:
+  bedrockbridge.admin:
+    description: Use /bedrockbridge.
+    default: op

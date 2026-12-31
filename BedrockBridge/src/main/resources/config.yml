@@ -1,0 +1,31 @@
+# BedrockBridge configuration
+#
+# On start, BedrockBridge downloads the plugins that Bedrock players need and
+# keeps them up to date. After a fresh install or an update you must restart
+# the server once so the new jars are loaded.
+
+# Download missing plugins automatically when the server starts.
+auto-install: true
+
+# Check for newer versions and stage them (they apply on the next restart).
+check-updates: true
+
+# How often (in hours) to re-check while the server keeps running. 0 = only at start.
+check-interval-hours: 24
+
+# Which plugins to manage. A plugin that you installed yourself is never touched.
+components:
+  # Translates Bedrock <-> Java. Always needed.
+  geyser: true
+  # Lets Bedrock players join WITHOUT owning a Java account.
+  floodgate: true
+  # Lets a newer Geyser/Java client join an older Paper server.
+  viaversion: true
+
+# Small edits to plugins/Geyser-Spigot/config.yml (a backup is kept next to it).
+geyser-tuning:
+  enabled: true
+  # Set auth-type to "floodgate" so Bedrock players need no Java account.
+  floodgate-auth: true
+  # Use the Java server port for Bedrock too (UDP). Handy if your host opens only one port.
+  clone-java-port: false

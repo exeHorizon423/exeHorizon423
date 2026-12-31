@@ -1,0 +1,49 @@
+name: Build BedrockBridge
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'BedrockBridge/**'
+      - '.github/workflows/bedrockbridge.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: BedrockBridge
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+
+      - name: Build plugin jar
+        run: gradle build --no-daemon --stacktrace
+
+      - name: Show result
+        run: ls -l build/libs
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BedrockBridge
+          path: BedrockBridge/build/libs/BedrockBridge-*.jar
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: bedrockbridge-build-${{ github.run_number }}
+          name: BedrockBridge build ${{ github.run_number }}
+          files: BedrockBridge/build/libs/BedrockBridge-*.jar
+          generate_release_notes: true
