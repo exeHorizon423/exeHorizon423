@@ -1,0 +1,46 @@
+name: Test BedrockBridge on Paper
+
+on:
+  workflow_run:
+    workflows: ['Build BedrockBridge']
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  paper:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        paper: ['26.3', 'latest']
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Get the newest BedrockBridge release jar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="$(gh api "repos/${{ github.repository }}/releases?per_page=30" --jq '[.[] | select(.tag_name | startswith("bedrockbridge-"))][0].tag_name')"
+          echo "Testing release $tag"
+          gh release download "$tag" --repo "${{ github.repository }}" --pattern BedrockBridge.jar --dir .
+          ls -l BedrockBridge.jar
+
+      - name: Run Paper ${{ matrix.paper }} with the plugin
+        run: BedrockBridge/ci/paper-smoke-test.sh "${{ matrix.paper }}" BedrockBridge.jar
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: server-logs-${{ matrix.paper }}
+          path: test-logs-*
+          if-no-files-found: ignore
